@@ -201,9 +201,9 @@ public class LiquidModelRenderer implements BlockRenderer {
     }
 
     private boolean hasFullHeightNeighbor(int x, int z){
-        for (int ix = x; ix <= x + 1; ix++){
-            for (int iz = z; iz <= z + 1; iz++){
-                if (isSameLiquid(block.getNeighborBlock(ix, 1, iz))){
+        for (int neighborX = x; neighborX <= x + 1; neighborX++){
+            for (int neighborZ = z; neighborZ <= z + 1; neighborZ++){
+                if (isSameLiquid(block.getNeighborBlock(neighborX, 1, neighborZ))){
                     return true;
                 }
             }
@@ -215,9 +215,9 @@ public class LiquidModelRenderer implements BlockRenderer {
         float sumHeight = 0f;
         int count = 0;
 
-        for (int ix = x; ix <= x + 1; ix++){
-            for (int iz = z; iz <= z + 1; iz++){
-                ExtendedBlock neighbor = block.getNeighborBlock(ix, 0, iz);
+        for (int neighborX = x; neighborX <= x + 1; neighborX++){
+            for (int neighborZ = z; neighborZ <= z + 1; neighborZ++){
+                ExtendedBlock neighbor = block.getNeighborBlock(neighborX, 0, neighborZ);
                 BlockState neighborBlockState = neighbor.getBlockState();
 
                 if (isSameLiquid(neighbor)){
