@@ -57,6 +57,9 @@ import java.util.function.Function;
 public class LiquidModelRenderer implements BlockRenderer {
     private static final float BLOCK_SCALE = 1f / 16f;
     private static final float FACE_INSET = 0.016f; // 0.001 blocks
+    private static final float FULL_CORNER_HEIGHT     = 16f;
+    private static final float ALMOST_FULL_HEIGHT     = 14f; 
+    private static final float FALLBACK_CORNER_HEIGHT = 3f;  
     private static final MatrixM3f FLOWING_UV_SCALE = new MatrixM3f()
             .identity()
             .translate(-0.5f, -0.5f)
@@ -191,41 +194,45 @@ public class LiquidModelRenderer implements BlockRenderer {
     }
 
     private float getLiquidCornerHeight(int x, int z){
-        int ix, iz;
+        if (hasFullHeightNeighbor(x, z)) {
+            return FULL_CORNER_HEIGHT;
+        }
+        return averageNeighborCornerHeight(x, z);
+    }
 
-        for (ix = x; ix <= x+1; ix++){
-            for (iz = z; iz<= z+1; iz++){
+    private boolean hasFullHeightNeighbor(int x, int z){
+        for (int ix = x; ix <= x + 1; ix++){
+            for (int iz = z; iz <= z + 1; iz++){
                 if (isSameLiquid(block.getNeighborBlock(ix, 1, iz))){
-                    return 16f;
+                    return true;
                 }
             }
         }
+        return false;
+    }
 
+    private float averageNeighborCornerHeight(int x, int z){
         float sumHeight = 0f;
         int count = 0;
-        ExtendedBlock neighbor;
-        BlockState neighborBlockState;
 
-        for (ix = x; ix <= x+1; ix++){
-            for (iz = z; iz<= z+1; iz++){
-                neighbor = block.getNeighborBlock(ix, 0, iz);
-                neighborBlockState = neighbor.getBlockState();
+        for (int ix = x; ix <= x + 1; ix++){
+            for (int iz = z; iz <= z + 1; iz++){
+                ExtendedBlock neighbor = block.getNeighborBlock(ix, 0, iz);
+                BlockState neighborBlockState = neighbor.getBlockState();
+
                 if (isSameLiquid(neighbor)){
-                    if (neighborBlockState.getLiquidLevel() == 0) return 14f;
+                    if (neighborBlockState.getLiquidLevel() == 0) return ALMOST_FULL_HEIGHT;
 
                     sumHeight += getLiquidBaseHeight(neighborBlockState);
                     count++;
-                }
-
-                else if (!isLiquidBlockingBlock(neighborBlockState)){
+                } else if (!isLiquidBlockingBlock(neighborBlockState)){
                     count++;
                 }
             }
         }
 
-        //should both never happen
-        if (sumHeight == 0) return 3f;
-        if (count == 0) return 3f;
+        boolean nothingToAverage = (sumHeight == 0) || (count == 0);
+        if (nothingToAverage) return FALLBACK_CORNER_HEIGHT;
 
         return sumHeight / count;
     }
